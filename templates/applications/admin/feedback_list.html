@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}User Feedback — InternTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>User Feedback</h1>
+        <p>All feedback submitted by registered users.</p>
+    </div>
+</div>
+
+<div class="glass-card">
+    {% if feedbacks %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Subject</th>
+                <th>Rating</th>
+                <th>Message</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fb in feedbacks %}
+            <tr>
+                <td>
+                    <div class="fw-600">{{ fb.user.get_full_name|default:fb.user.username }}</div>
+                    <div class="text-xs text-muted">@{{ fb.user.username }}</div>
+                </td>
+                <td class="text-soft">{{ fb.subject|default:"—" }}</td>
+                <td>
+                    <span class="stars">{% for i in "12345" %}{% if forloop.counter <= fb.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+                    <span class="text-xs text-muted">({{ fb.rating }}/5)</span>
+                </td>
+                <td class="text-soft text-sm" style="max-width:300px;">{{ fb.message|truncatechars:100 }}</td>
+                <td class="text-muted text-sm">{{ fb.created_at|date:"d M Y" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-comment-slash"></i>
+        <p>No feedback received yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

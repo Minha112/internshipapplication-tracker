@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Apply — {{ job.title }} — InternTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Apply for Position</h1>
+        <p>Submit your application for <strong>{{ job.title }}</strong> at {{ job.company }}</p>
+    </div>
+    <a href="{% url 'job_list' %}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Jobs</a>
+</div>
+
+<div class="two-col" style="grid-template-columns:2fr 1fr;">
+    <!-- Application Form -->
+    <div class="glass-card">
+        <h3 style="margin-bottom:1.5rem;"><i class="fas fa-paper-plane" style="color:var(--primary)"></i> Your
+            Application</h3>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group">
+                <label><i class="fas fa-file-pdf"></i> Resume / CV</label>
+                {{ form.resume }}
+                <div class="form-help">Accepted formats: PDF, DOC, DOCX. Optional but recommended.</div>
+                {% if form.resume.errors %}<div class="form-error">{{ form.resume.errors|join:", " }}</div>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top:0.5rem;">
+                <i class="fas fa-paper-plane"></i> Submit Application
+            </button>
+        </form>
+    </div>
+
+    <!-- Job Summary -->
+    <div style="display:flex; flex-direction:column; gap:1.25rem;">
+        <div class="glass-card">
+            <h3 style="margin-bottom:1rem; font-size:1rem;"><i class="fas fa-briefcase" style="color:var(--accent)"></i>
+                Job Details</h3>
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                <div>
+                    <div class="text-xs text-muted">TITLE</div>
+                    <div class="fw-600">{{ job.title }}</div>
+                </div>
+                <div>
+                    <div class="text-xs text-muted">COMPANY</div>
+                    <div class="fw-600">{{ job.company }}</div>
+                </div>
+                <div>
+                    <div class="text-xs text-muted">TYPE</div>
+                    {% if job.type == 'Internship' %}
+                    <span class="badge badge-internship">Internship</span>
+                    {% else %}
+                    <span class="badge badge-job">Job</span>
+                    {% endif %}
+                </div>
+                {% if job.location %}
+                <div>
+                    <div class="text-xs text-muted">LOCATION</div>
+                    <div><i class="fas fa-map-marker-alt" style="color:#f87171"></i> {{ job.location }}</div>
+                </div>
+                {% endif %}
+                {% if job.deadline %}
+                <div>
+                    <div class="text-xs text-muted">DEADLINE</div>
+                    <div><i class="fas fa-clock" style="color:#fcd34d"></i> {{ job.deadline|date:"d M Y" }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h3 style="margin-bottom:0.75rem; font-size:1rem;"><i class="fas fa-list-check" style="color:#34d399"></i>
+                Requirements</h3>
+            <p style="font-size:0.88rem; color:var(--text-soft); line-height:1.7; white-space:pre-line;">
+                {% if job.requirements %}{{ job.requirements }}{% else %}No specific requirements listed for this
+                position.{% endif %}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

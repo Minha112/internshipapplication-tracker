@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Manage Users — InternTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Registered Users</h1>
+        <p>View and manage all registered user accounts.</p>
+    </div>
+</div>
+
+<div class="glass-card">
+    {% if users %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Applications</th>
+                <th>Joined</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>
+                    <div class="fw-600">{{ u.get_full_name|default:u.username }}</div>
+                    <div class="text-xs text-muted">@{{ u.username }}</div>
+                </td>
+                <td class="text-muted text-sm">{{ u.email|default:"—" }}</td>
+                <td>
+                    <span class="badge badge-applied">{{ u.app_count }} Application{{ u.app_count|pluralize }}</span>
+                </td>
+                <td class="text-muted text-sm">{{ u.date_joined|date:"d M Y" }}</td>
+                <td>
+                    <a href="{% url 'admin_user_delete' u.pk %}" class="btn btn-danger btn-sm"><i
+                            class="fas fa-trash"></i> Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-users"></i>
+        <p>No users registered yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

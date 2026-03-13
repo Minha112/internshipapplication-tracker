@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}My Applications — InternTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>My Applications</h1>
+        <p>Track the status of all your submitted applications.</p>
+    </div>
+    <a href="{% url 'job_list' %}" class="btn btn-primary"><i class="fas fa-search"></i> Browse More Jobs</a>
+</div>
+
+<div class="glass-card">
+    {% if applications %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Position</th>
+                <th>Company</th>
+                <th>Type</th>
+                <th>Applied On</th>
+                <th>Interview Date</th>
+                <th>Status</th>
+                <th>Resume</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr>
+                <td>
+                    <div class="fw-600">{{ app.job.title }}</div>
+                </td>
+                <td class="text-muted">{{ app.job.company }}</td>
+                <td>
+                    {% if app.job.type == 'Internship' %}
+                    <span class="badge badge-internship">Internship</span>
+                    {% else %}
+                    <span class="badge badge-job">Job</span>
+                    {% endif %}
+                </td>
+                <td class="text-muted text-sm">{{ app.applied_date|date:"d M Y" }}</td>
+                <td class="text-sm">
+                    {% if app.interview_date %}
+                    <span style="color:#c084fc;">
+                        <i class="fas fa-calendar-check"></i> {{ app.interview_date|date:"d M Y" }}
+                        <span class="text-muted" style="margin-left:4px;">{{ app.interview_date|date:"h:i A" }}</span>
+                    </span>
+                    {% else %}
+                    <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if app.status == 'Applied' %}<span class="badge badge-applied"><i class="fas fa-paper-plane"></i>
+                        Applied</span>{% elif app.status == 'Interview Scheduled' %}<span
+                        class="badge badge-interview"><i class="fas fa-calendar-check"></i> Interview Scheduled</span>{% elif app.status == 'Offer' %}<span class="badge badge-offer"><i class="fas fa-trophy"></i> Offer
+                        Received!</span>{% else %}<span class="badge badge-rejected"><i class="fas fa-times"></i>
+                        Rejected</span>{% endif %}
+                </td>
+                <td>
+                    {% if app.resume %}
+                    <a href="{{ app.resume.url }}" target="_blank" class="btn btn-secondary btn-sm"><i
+                            class="fas fa-file"></i> View</a>
+                    {% else %}
+                    <span class="text-muted text-sm">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-file-alt"></i>
+        <p>You haven't applied to any positions yet.</p>
+        <a href="{% url 'job_list' %}" class="btn btn-primary mt-2"><i class="fas fa-search"></i> Browse Jobs</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

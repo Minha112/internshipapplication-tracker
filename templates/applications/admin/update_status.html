@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Update Status — InternTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Update Application Status</h1>
+        <p>Change status for <strong>{{ application.user.get_full_name|default:application.user.username }}</strong> —
+            {{ application.job.title }}</p>
+    </div>
+    <a href="{% url 'admin_applicants' application.job.pk %}" class="btn btn-secondary"><i
+            class="fas fa-arrow-left"></i> Back</a>
+</div>
+
+<div style="max-width:480px; margin:0 auto;">
+    <div class="glass-card">
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:0.75rem; margin-bottom:2rem;">
+            {% for val, label in form.instance.STATUS_CHOICES %}
+            <div
+                style="text-align:center; padding:0.75rem 0.5rem; border-radius:var(--radius-sm); background:rgba(255,255,255,0.03); border:1px solid var(--border-soft);">
+                {% if application.status == val %}
+                {% if val == 'Applied' %}<i class="fas fa-paper-plane" style="color:#60a5fa; font-size:1.2rem;"></i>
+                {% elif val == 'Interview Scheduled' %}<i class="fas fa-calendar-check"
+                    style="color:#c084fc; font-size:1.2rem;"></i>
+                {% elif val == 'Offer' %}<i class="fas fa-trophy" style="color:#34d399; font-size:1.2rem;"></i>
+                {% else %}<i class="fas fa-times-circle" style="color:#f87171; font-size:1.2rem;"></i>{% endif %}
+                <div class="text-xs fw-bold mt-1" style="color:var(--text)">{{ label }}</div>
+                <div class="text-xs text-muted">Current</div>
+                {% else %}
+                {% if val == 'Applied' %}<i class="fas fa-paper-plane"
+                    style="color:var(--text-muted); font-size:1.2rem;"></i>
+                {% elif val == 'Interview Scheduled' %}<i class="fas fa-calendar-check"
+                    style="color:var(--text-muted); font-size:1.2rem;"></i>
+                {% elif val == 'Offer' %}<i class="fas fa-trophy"
+                    style="color:var(--text-muted); font-size:1.2rem;"></i>
+                {% else %}<i class="fas fa-times-circle" style="color:var(--text-muted); font-size:1.2rem;"></i>{% endif %}
+                <div class="text-xs text-muted mt-1">{{ label }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label><i class="fas fa-tag"></i> New Status</label>
+                {{ form.status }}
+            </div>
+            <div class="d-flex gap-2 mt-2">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Update Status</button>
+                <a href="{% url 'admin_applicants' application.job.pk %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

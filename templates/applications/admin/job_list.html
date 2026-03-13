@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Manage Jobs — InternTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Job Postings</h1>
+        <p>Manage all active and inactive job and internship listings.</p>
+    </div>
+    <a href="{% url 'admin_job_create' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Post New Job</a>
+</div>
+
+<div class="glass-card">
+    {% if jobs %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Company</th>
+                <th>Type</th>
+                <th>Location</th>
+                <th>Deadline</th>
+                <th>Applicants</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for job in jobs %}
+            <tr>
+                <td>
+                    <div class="fw-600">{{ job.title }}</div>
+                    <div class="text-xs text-muted">Posted {{ job.created_at|date:"d M Y" }}</div>
+                </td>
+                <td class="text-soft">{{ job.company }}</td>
+                <td>
+                    {% if job.type == 'Internship' %}
+                    <span class="badge badge-internship"><i class="fas fa-graduation-cap"></i> Internship</span>
+                    {% else %}
+                    <span class="badge badge-job"><i class="fas fa-briefcase"></i> Job</span>
+                    {% endif %}
+                </td>
+                <td class="text-muted text-sm">
+                    {% if job.location %}<i class="fas fa-map-marker-alt"></i> {{ job.location }}{% else %}—{% endif %}
+                </td>
+                <td class="text-muted text-sm">
+                    {% if job.deadline %}{{ job.deadline|date:"d M Y" }}{% else %}—{% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'admin_applicants' job.pk %}" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-users"></i> {{ job.applicant_count }}
+                    </a>
+                </td>
+                <td>
+                    {% if job.is_active %}
+                    <span class="badge badge-active"><i class="fas fa-circle"></i> Active</span>
+                    {% else %}
+                    <span class="badge badge-inactive"><i class="fas fa-circle"></i> Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="d-flex gap-1">
+                        <a href="{% url 'admin_job_edit' job.pk %}" class="btn btn-warning btn-sm"><i
+                                class="fas fa-edit"></i></a>
+                        <a href="{% url 'admin_job_delete' job.pk %}" class="btn btn-danger btn-sm"><i
+                                class="fas fa-trash"></i></a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-briefcase"></i>
+        <p>No job postings yet.</p>
+        <a href="{% url 'admin_job_create' %}" class="btn btn-primary mt-2"><i class="fas fa-plus"></i> Post First
+            Job</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

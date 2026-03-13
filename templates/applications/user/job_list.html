@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Browse Jobs — InternTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Browse Opportunities</h1>
+        <p>Discover jobs and internships posted by our admin team.</p>
+    </div>
+</div>
+
+<!-- Search & Filter -->
+<form method="get" class="search-bar">
+    <div class="search-input" style="flex:1; min-width:250px;">
+        <i class="fas fa-search"></i>
+        <input type="text" name="q" value="{{ query }}" placeholder="Search title, company, location…">
+    </div>
+    <select name="type" style="width:auto; min-width:160px;">
+        <option value="">All Types</option>
+        <option value="Internship" {% if type_filter == 'Internship' %}selected{% endif %}>Internship</option>
+        <option value="Job" {% if type_filter == 'Job' %}selected{% endif %}>Full-time Job</option>
+    </select>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-filter"></i> Filter</button>
+    {% if query or type_filter %}
+    <a href="{% url 'job_list' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Clear</a>
+    {% endif %}
+</form>
+
+{% if jobs %}
+<p class="text-muted text-sm mb-3">Showing {{ jobs|length }} listing{{ jobs|length|pluralize }}</p>
+<div class="jobs-grid">
+    {% for job in jobs %}
+    <div class="job-card">
+        <div class="job-card-header">
+            <div>
+                <div class="job-card-title">{{ job.title }}</div>
+                <div class="job-card-company"><i class="fas fa-building"></i> {{ job.company }}</div>
+            </div>
+            {% if job.type == 'Internship' %}
+            <span class="badge badge-internship">Internship</span>
+            {% else %}
+            <span class="badge badge-job">Job</span>
+            {% endif %}
+        </div>
+
+        <div class="job-card-meta">
+            {% if job.location %}<span><i class="fas fa-map-marker-alt"></i> {{ job.location }}</span>{% endif %}
+            {% if job.deadline %}<span><i class="fas fa-clock"></i> Deadline: {{ job.deadline|date:"d M Y" }}</span>
+            {% endif %}
+        </div>
+
+        <div class="job-card-desc">{{ job.description }}</div>
+
+        <div class="job-card-footer">
+            <span class="text-xs text-muted"><i class="fas fa-users"></i> {{ job.applications.count }} applied</span>
+            {% if job.pk in applied_job_ids %}
+            <span class="badge badge-offer"><i class="fas fa-check"></i> Applied</span>
+            {% else %}
+            <a href="{% url 'job_apply' job.pk %}" class="btn btn-primary btn-sm"><i class="fas fa-paper-plane"></i>
+                Apply Now</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card">
+    <div class="empty-state">
+        <i class="fas fa-search"></i>
+        <p>No listings found{% if query %} for "{{ query }}"{% endif %}. Try different keywords.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

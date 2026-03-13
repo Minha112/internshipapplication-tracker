@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — InternTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ title }}</h1>
+        <p>Fill in the details below to post a new listing.</p>
+    </div>
+    <a href="{% url 'admin_job_list' %}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Jobs</a>
+</div>
+
+<div style="max-width:760px; margin:0 auto;">
+    <div class="glass-card">
+        <form method="post">
+            {% csrf_token %}
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.25rem;">
+                <div class="form-group">
+                    <label>Job Title *</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<div class="form-error">{{ form.title.errors|join:", " }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label>Company *</label>
+                    {{ form.company }}
+                    {% if form.company.errors %}<div class="form-error">{{ form.company.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.25rem;">
+                <div class="form-group">
+                    <label>Type *</label>
+                    {{ form.type }}
+                    {% if form.type.errors %}<div class="form-error">{{ form.type.errors|join:", " }}</div>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    {{ form.location }}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Description *</label>
+                {{ form.description }}
+                {% if form.description.errors %}<div class="form-error">{{ form.description.errors|join:", " }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label>Requirements</label>
+                {{ form.requirements }}
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; align-items:end;">
+                <div class="form-group">
+                    <label>Application Deadline</label>
+                    {{ form.deadline }}
+                </div>
+                <div class="form-group" style="display:flex; align-items:center; gap:0.75rem; padding-bottom:1.5rem;">
+                    {{ form.is_active }}
+                    <label for="{{ form.is_active.id_for_label }}"
+                        style="margin:0; cursor:pointer; color:var(--text-soft);">
+                        Mark as Active (visible to users)
+                    </label>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-2">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Posting</button>
+                <a href="{% url 'admin_job_list' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

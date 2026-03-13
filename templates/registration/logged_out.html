@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Logged Out - InternTrack{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 4rem auto; text-align: center;">
+    <div class="glass-card">
+        <i class="fas fa-sign-out-alt" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1.5rem;"></i>
+        <h2 style="margin-bottom: 1rem;">Logged Out</h2>
+        <p class="text-muted" style="margin-bottom: 2rem;">You have been successfully logged out. See you soon!</p>
+        <a href="{% url 'login' %}" class="btn btn-primary" style="width: 100%;">Login Again</a>
+    </div>
+</div>
+{% endblock %}

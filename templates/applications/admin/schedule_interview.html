@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Schedule Interview — InternTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Schedule Interview</h1>
+        <p>Set an interview date for <strong>{{ application.user.get_full_name|default:application.user.username }}</strong> — {{ application.job.title }}</p>
+    </div>
+    <a href="{% url 'admin_applicants' application.job.pk %}" class="btn btn-secondary"><i
+            class="fas fa-arrow-left"></i> Back</a>
+</div>
+
+<div style="max-width:560px; margin:0 auto;">
+    <div class="glass-card">
+        <div
+            style="background:rgba(168,85,247,0.08); border:1px solid rgba(168,85,247,0.2); border-radius:var(--radius-sm); padding:1rem 1.25rem; margin-bottom:1.75rem;">
+            <div class="d-flex align-center gap-2">
+                <i class="fas fa-user-circle" style="color:#c084fc; font-size:1.5rem;"></i>
+                <div>
+                    <div class="fw-600">{{ application.user.get_full_name|default:application.user.username }}</div>
+                    <div class="text-xs text-muted">{{ application.user.email|default:"No email on file" }}</div>
+                </div>
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label><i class="fas fa-calendar-alt"></i> Interview Date & Time *</label>
+                {{ form.interview_date }}
+                {% if form.interview_date.errors %}<div class="form-error">{{ form.interview_date.errors|join:", " }}
+                </div>{% endif %}
+                <div class="form-help">Ensure date/time is valid. An email reminder will be sent to the applicant
+                    automatically.</div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-tag"></i> Update Status</label>
+                {{ form.status }}
+                <div class="form-help">Optionally update the application status (e.g., Offer, Rejected).</div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-sticky-note"></i> Notes / Instructions</label>
+                {{ form.notes }}
+                <div class="form-help">E.g. video call link, location, preparation tips.</div>
+            </div>
+
+            <div class="d-flex gap-2 mt-2">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Schedule &
+                    Notify</button>
+                <a href="{% url 'admin_applicants' application.job.pk %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

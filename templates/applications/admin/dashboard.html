@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — InternTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Admin Dashboard</h1>
+        <p>System overview — manage jobs, users, and applications.</p>
+    </div>
+    <a href="{% url 'admin_job_create' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Post New Job</a>
+</div>
+
+<!-- Stats Row 1 -->
+<div class="stats-grid">
+    <div class="glass-card stat-card indigo">
+        <div class="stat-icon" style="color:var(--primary)"><i class="fas fa-users"></i></div>
+        <span class="stat-value" style="color:var(--primary)">{{ stats.total_users }}</span>
+        <span class="stat-label">Registered Users</span>
+    </div>
+    <div class="glass-card stat-card blue">
+        <div class="stat-icon" style="color:#60a5fa"><i class="fas fa-briefcase"></i></div>
+        <span class="stat-value" style="color:#60a5fa">{{ stats.total_jobs }}</span>
+        <span class="stat-label">Job Postings</span>
+    </div>
+    <div class="glass-card stat-card purple">
+        <div class="stat-icon" style="color:#c084fc"><i class="fas fa-file-alt"></i></div>
+        <span class="stat-value" style="color:#c084fc">{{ stats.total_apps }}</span>
+        <span class="stat-label">Total Applications</span>
+    </div>
+    <div class="glass-card stat-card orange">
+        <div class="stat-icon" style="color:#fcd34d"><i class="fas fa-calendar-check"></i></div>
+        <span class="stat-value" style="color:#fcd34d">{{ stats.interview }}</span>
+        <span class="stat-label">Interviews Scheduled</span>
+    </div>
+    <div class="glass-card stat-card green">
+        <div class="stat-icon" style="color:#34d399"><i class="fas fa-trophy"></i></div>
+        <span class="stat-value" style="color:#34d399">{{ stats.offer }}</span>
+        <span class="stat-label">Offers Made</span>
+    </div>
+    <div class="glass-card stat-card red">
+        <div class="stat-icon" style="color:#f87171"><i class="fas fa-times-circle"></i></div>
+        <span class="stat-value" style="color:#f87171">{{ stats.rejected }}</span>
+        <span class="stat-label">Rejected</span>
+    </div>
+</div>
+
+<div class="two-col">
+    <!-- Recent Applications -->
+    <div class="glass-card">
+        <div class="section-header">
+            <h3><i class="fas fa-clock" style="color:var(--primary)"></i> Recent Applications</h3>
+            <a href="{% url 'admin_job_list' %}" class="btn btn-secondary btn-sm">View All Jobs</a>
+        </div>
+        {% if recent_apps %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Applicant</th>
+                    <th>Position</th>
+                    <th>Company</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in recent_apps %}
+                <tr>
+                    <td>
+                        <div class="fw-600">{{ app.user.get_full_name|default:app.user.username }}</div>
+                        <div class="text-xs text-muted">{{ app.user.email }}</div>
+                    </td>
+                    <td>{{ app.job.title }}</td>
+                    <td class="text-muted">{{ app.job.company }}</td>
+                    <td>
+                        {% if app.status == 'Applied' %}<span class="badge badge-applied">Applied</span>{% elif app.status == 'Interview Scheduled' %}<span class="badge badge-interview">Interview Scheduled</span>{% elif app.status == 'Offer' %}<span class="badge badge-offer">Offer</span>{% else %}<span class="badge badge-rejected">Rejected</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state"><i class="fas fa-inbox"></i>
+            <p>No applications yet.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right column -->
+    <div style="display:flex; flex-direction:column; gap:1.5rem;">
+        <!-- Chart -->
+        <div class="glass-card">
+            <h3 style="margin-bottom:1.25rem; font-size:1rem;"><i class="fas fa-chart-doughnut"
+                    style="color:var(--accent)"></i> Application Breakdown</h3>
+            <canvas id="adminChart" height="220"></canvas>
+        </div>
+
+        <!-- Recent Feedback -->
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const ctx = document.getElementById('adminChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Applied', 'Interview', 'Offer', 'Rejected'],
+            datasets: [{
+                data: [{{ stats.applied }}, {{ stats.interview }}, {{ stats.offer }}, {{ stats.rejected }}],
+        backgroundColor: ['rgba(59,130,246,0.7)', 'rgba(168,85,247,0.7)', 'rgba(16,185,129,0.7)', 'rgba(239,68,68,0.7)'],
+        borderColor: ['#60a5fa', '#c084fc', '#34d399', '#f87171'],
+        borderWidth: 2,
+        hoverOffset: 6
+            }]
+        },
+        options: {
+        cutout: '65%',
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    color: '#94a3b8',
+                    boxWidth: 12,
+                    font: { size: 11 }
+                }
+            }
+        }
+    }
+    });
+</script>
+{% endblock %}

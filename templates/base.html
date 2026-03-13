@@ -1,0 +1,96 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}InternTrack{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Flatpickr -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="{% url 'dashboard' %}" class="nav-brand">
+            <i class="fas fa-rocket"></i> InternTrack
+        </a>
+        <div class="nav-links">
+            {% if user.is_authenticated %}
+            {% if user.is_staff %}
+            <a href="{% url 'admin_dashboard' %}"><i class="fas fa-chart-pie"></i> Dashboard</a>
+            <a href="{% url 'admin_job_list' %}"><i class="fas fa-briefcase"></i> Jobs</a>
+            <a href="{% url 'admin_user_list' %}"><i class="fas fa-users"></i> Users</a>
+            <a href="{% url 'admin_feedback_list' %}"><i class="fas fa-comment-dots"></i> Feedback</a>
+            <a href="{% url 'admin_job_create' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Post
+                Job</a>
+            {% else %}
+            <a href="{% url 'user_dashboard' %}"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="{% url 'job_list' %}"><i class="fas fa-search"></i> Browse Jobs</a>
+            <a href="{% url 'my_applications' %}"><i class="fas fa-file-alt"></i> My Applications</a>
+            <a href="{% url 'feedback_create' %}"><i class="fas fa-comment"></i> Feedback</a>
+            {% endif %}
+            <span class="text-muted text-sm"
+                style="margin-left:0.5rem; padding:0 0.75rem; border-left:1px solid rgba(255,255,255,0.08);">
+                <i class="fas fa-user-circle"></i>
+                {% if user.is_staff %}<span class="nav-badge">Admin</span>{% else %}{{ user.username }}{% endif %}
+            </span>
+            <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-secondary btn-sm"><i class="fas fa-sign-out-alt"></i>
+                    Logout</button>
+            </form>
+            {% else %}
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'signup' %}" class="btn btn-primary btn-sm">Sign Up</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+            <div
+                class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}">
+                {% if message.tags == 'success' %}<i class="fas fa-check-circle"></i>{% elif message.tags == 'error' %}<i class="fas fa-times-circle"></i>{% else %}<i class="fas fa-info-circle"></i>{% endif %}
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize Date Picker
+            flatpickr(".datepicker", {
+                dateFormat: "Y-m-d",
+                disableMobile: "true",
+                theme: "dark"
+            });
+            // Initialize DateTime Picker
+            flatpickr(".datetimepicker", {
+                enableTime: true,
+                dateFormat: "Y-m-d H:i",
+                time_24hr: true,
+                disableMobile: "true",
+                theme: "dark"
+            });
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>
